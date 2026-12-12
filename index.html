@@ -1,0 +1,1172 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BNE TrackPOS</title>
+
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.0.2/dist/css/bootstrap.min.css" rel="stylesheet"
+        integrity="sha384-EVSTQN3/azprG1Anm3QDgpJLIm9Nao0Yz1ztcQTwFspd3yD65VohhpuuCOmLASjC" crossorigin="anonymous">
+
+    <!-- Bootstrap Icons (dashboard) -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+
+    <!-- Fonts: Cal Sans (main / headings) + Inter (body) -->
+    <link href="https://fonts.googleapis.com/css2?family=Cal+Sans&family=Inter:wght@400;500;600&display=swap"
+        rel="stylesheet">
+
+    <!-- Our styles -->
+    <link href="style.css" rel="stylesheet">
+
+    <!-- Favicon Logo -->
+    <link rel="icon" type="image/svg+xml" href="static/BNE Logo.svg">
+</head>
+
+<body class="session-checking">
+    <!-- Landing Screen -->
+    <main id="landing"
+        class="screen screen-dark active d-flex flex-column align-items-center justify-content-center text-center p-4">
+        <img src="static/BNE Logo.svg" alt="BNE TrackPOS" class="logo-landing img-fluid mb-5">
+        <button type="button" id="startBtn" class="btn btn-bne btn-bne-orange btn-lg px-5">Start</button>
+    </main>
+
+    <!-- Loading Screen -->
+    <section id="loading"
+        class="screen screen-dark d-flex flex-column align-items-center justify-content-center text-center p-4"
+        role="status">
+        <div class="loader-logo mb-4">
+            <img src="static/BNE Logo.svg" alt="" class="loader-ghost">
+            <img src="static/BNE Logo.svg" alt="" class="loader-fill" id="loaderFill">
+        </div>
+        <p class="mb-0">Loading...</p>
+    </section>
+
+    <!-- LogIn Screen -->
+    <section id="login" class="screen screen-dark d-flex p-3 p-md-4">
+        <div class="container login-shell m-auto px-0">
+            <div class="row g-0 login-card">
+
+                <!-- ---------- LEFT: logo panel ---------- -->
+                <aside class="col-12 col-lg-6 login-left">
+                    <div class="login-halo" aria-hidden="true"></div>
+                    <img src="static/BNE Logo.svg" alt="BNE TrackPOS" class="login-logo">
+                    <div class="login-barcode" aria-hidden="true"></div>
+                </aside>
+
+                <!-- ---------- RIGHT: form panel ---------- -->
+                <div class="col-12 col-lg-6 login-right">
+                    <div class="login-wrap">
+
+                        <!-- Role switch: Admin / Cashier -->
+                        <div class="role-tabs" role="tablist" aria-label="Log in as">
+                            <button type="button" class="role-tab" role="tab" data-role="admin"
+                                aria-selected="false">Admin</button>
+                            <button type="button" class="role-tab" role="tab" data-role="cashier"
+                                aria-selected="true">Cashier</button>
+                        </div>
+
+                        <!-- ===== CASHIER FORM (default) ===== -->
+                        <form id="cashierForm" novalidate>
+                            <h2 class="login-title">Cashier log in</h2>
+                            <p class="login-sub">Sign in to start your shift.</p>
+
+                            <label class="field-label" for="cashierId">Employee ID</label>
+                            <input class="field-input" id="cashierId" placeholder="EMP-002" autocomplete="username">
+
+                            <!-- Password Field -->
+                            <label class="field-label" for="pin">Password (8 characters)</label>
+                            <div class="pin-row">
+                                <input class="field-input" id="pin" type="password" maxlength="8"
+                                    autocomplete="current-password" aria-label="Password, 8 characters">
+                                <button type="button" class="btn-show" id="togglePin">Show</button>
+                            </div>
+
+                            <button type="submit" class="btn btn-bne btn-bne-orange btn-lg w-100 mt-4">Start
+                                shift</button>
+                            <a href="#" class="login-link">Forgot password?</a>
+                            <p class="login-msg" id="cashierMsg" aria-live="polite"></p>
+                        </form>
+
+                        <!-- ===== ADMIN FORM (hidden until the Admin tab is clicked) ===== -->
+                        <form id="adminForm" hidden novalidate>
+                            <h2 class="login-title">Admin log in</h2>
+                            <p class="login-sub">Manage inventory, reports and staff.</p>
+
+                            <label class="field-label" for="adminUser">Admin ID</label>
+                            <input class="field-input" id="adminUser" placeholder="EMP-001" autocomplete="username">
+
+                            <label class="field-label" for="adminPass">Password (8 characters)</label>
+                            <div class="pin-row">
+                                <input class="field-input" id="adminPass" type="password" maxlength="8"
+                                    autocomplete="current-password" aria-label="Password, 8 characters">
+                                <button type="button" class="btn-show" id="togglePass">Show</button>
+                            </div>
+
+                            <button type="submit" class="btn btn-bne btn-bne-orange btn-lg w-100 mt-4">Log in</button>
+                            <a href="#" class="login-link">Forgot password?</a>
+                            <p class="login-msg" id="adminMsg" aria-live="polite"></p>
+                        </form>
+
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Dashboard Screen -->
+    <section id="dashboard" class="screen screen-light">
+
+        <div class="scrim" id="scrim"></div>
+
+        <!-- Sidebar navigation -->
+        <aside class="sidebar" id="sidebar" aria-label="Main navigation">
+            <div class="brand">
+                <img class="brand-logo" src="static/BnE TrackPOS Logo.svg" alt="BnE TrackPOS">
+            </div>
+
+            <nav class="nav-list">
+                <a class="nav-item active" href="#" data-view="dashboard" aria-current="page"><i
+                        class="bi bi-grid-1x2-fill"></i>Dashboard</a>
+                <a class="nav-item" href="#" data-view="pos"><i class="bi bi-cart-fill"></i>POS</a>
+                <a class="nav-item" href="#" data-view="inventory"><i class="bi bi-box-seam-fill"></i>Inventory</a>
+                <a class="nav-item" href="#" data-view="transaction"><i class="bi bi-receipt"></i>Transaction</a>
+                <a class="nav-item" href="#" data-view="employee" data-access="admin"><i
+                        class="bi bi-person-vcard-fill"></i>Employee</a>
+                <a class="nav-item" href="#" data-view="audit" data-access="admin"><i
+                        class="bi bi-clipboard-check-fill"></i>Audit</a>
+            </nav>
+
+            <div class="user">
+                <button type="button" class="user-row" id="profileBtn" aria-haspopup="dialog"
+                    aria-label="Open my profile" title="View my profile">
+                    <span class="avatar" aria-hidden="true"></span>
+                    <span class="user-text">
+                        <span class="user-name"></span>
+                        <span class="user-meta"></span>
+                    </span>
+                </button>
+                <button type="button" class="btn-logout" id="logoutBtn">LOG OUT</button>
+            </div>
+        </aside>
+
+        <!-- Top bar: only visible below 992px -->
+        <header class="topbar">
+            <button type="button" id="menuBtn" aria-label="Open menu" aria-controls="sidebar" aria-expanded="false">
+                <svg class="menu-icon" viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M4 6.5h16M4 17.5h16" />
+                    <path d="M4 12h10" />
+                </svg>
+            </button>
+            <img class="brand-logo" src="static/BnE TrackPOS Logo.svg" alt="BnE TrackPOS">
+        </header>
+
+        <!-- Main Dashboard Content-->
+        <div class="dash-main" id="viewDashboard">
+            <div class="page-head d-flex justify-content-between align-items-center gap-3">
+                <h1 class="page-title">Dashboard</h1>
+
+                <!-- Low stock alerts (bell). Click an alert to dismiss it. -->
+                <div class="dropdown alert-wrap">
+                    <button type="button" class="alert-bell" data-bs-toggle="dropdown" aria-expanded="false"
+                        aria-label="Low stock alerts">
+                        <i class="bi bi-bell-fill" aria-hidden="true"></i>
+                        <span class="alert-badge" id="alertBadge" hidden>0</span>
+                    </button>
+                    <div class="dropdown-menu dropdown-menu-end alert-menu" id="alertMenu"></div>
+                </div>
+            </div>
+
+            <!-- Stat cards (rendered from DATA in the script) -->
+            <div class="row row-cols-1 row-cols-md-3 g-3 g-lg-4 mb-3 mb-lg-4" id="stats"></div>
+
+            <div class="row g-3 g-lg-4">
+                <!-- Sales History & Analytics (admin only) -->
+                <div class="col-12" data-access="admin">
+                    <section class="panel" aria-labelledby="salesTitle">
+                        <h2 class="panel-head" id="salesTitle">Sales History &amp; Analytics Report</h2>
+                        <div class="panel-body">
+                            <div class="sales-grid">
+                                <section>
+                                    <h3 class="sub">Sales History</h3>
+                                    <div class="chart-box">
+                                        <canvas id="salesChart" role="img"
+                                            aria-label="Line chart of monthly sales from January to December"></canvas>
+                                    </div>
+                                </section>
+
+                                <section>
+                                    <h3 class="sub">Analytics Report</h3>
+
+                                    <div class="metric">
+                                        <div class="ring" id="ringAvg">
+                                            <svg viewBox="0 0 44 44" aria-hidden="true">
+                                                <circle class="track" cx="22" cy="22" r="18" pathLength="100"></circle>
+                                                <circle class="fill" cx="22" cy="22" r="18" pathLength="100"></circle>
+                                            </svg>
+                                            <span class="ring-label"></span>
+                                        </div>
+                                        <div class="bars" aria-hidden="true"><i style="--w:80%"></i><i
+                                                style="--w:55%"></i></div>
+                                    </div>
+                                    <p class="metric-note">Average sale: <b id="avgText"></b>
+                                        <small class="metric-help" id="avgNote"></small>
+                                    </p>
+
+                                    <div class="metric">
+                                        <div class="ring" id="ringPerf">
+                                            <svg viewBox="0 0 44 44" aria-hidden="true">
+                                                <circle class="track" cx="22" cy="22" r="18" pathLength="100"></circle>
+                                                <circle class="fill" cx="22" cy="22" r="18" pathLength="100"></circle>
+                                            </svg>
+                                            <span class="ring-label"><i class="bi bi-bar-chart-fill"></i></span>
+                                        </div>
+                                        <div class="bars" aria-hidden="true"><i style="--w:65%"></i><i
+                                                style="--w:45%"></i></div>
+                                    </div>
+                                    <p class="metric-note mb-0">Overall performance: <b id="perfText"></b></p>
+                                </section>
+                            </div>
+                        </div>
+                    </section>
+                </div>
+
+                <!-- Seasonal Demand Summary (one product per level, click a product for details) -->
+                <div class="col-12">
+                    <section class="panel" aria-labelledby="demandTitle">
+                        <h2 class="panel-head" id="demandTitle">Seasonal Demand Summary</h2>
+                        <div class="panel-body">
+                            <div class="demand" id="demandList"></div>
+                        </div>
+                    </section>
+                </div>
+
+                <!-- Dead stock (admin only): items nobody bought in the last 3 months -->
+                <div class="col-12" data-access="admin">
+                    <section class="panel" aria-labelledby="deadTitle">
+                        <h2 class="panel-head d-flex justify-content-between align-items-center" id="deadTitle">Dead
+                            stock
+                            <span class="dead-count" id="deadCount"></span>
+                        </h2>
+                        <div class="panel-body">
+                            <p class="dead-sub">Items in stock with no sale in the last 3 months. The suggested price
+                                grows with how long an item has sat unsold and how much stock is tied up.</p>
+                            <div class="dead-wrap">
+                                <table class="dead-table">
+                                    <thead>
+                                        <tr>
+                                            <th scope="col">Item</th>
+                                            <th scope="col">Type</th>
+                                            <th scope="col">In stock</th>
+                                            <th scope="col">Price</th>
+                                            <th scope="col">Last sale</th>
+                                            <th scope="col">Suggested price</th>
+                                            <th scope="col">Clearance price</th>
+                                            <th scope="col"><span class="visually-hidden">Action</span></th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="deadRows"></tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </section>
+                </div>
+            </div>
+        </div>
+
+        <!-- POS Content (full screen register) -->
+        <div class="pos" id="viewPos" hidden>
+            <!-- LEFT: products -->
+            <div class="pos-left">
+                <div class="pos-head">
+                    <button type="button" class="pos-back" id="posBack" aria-label="Back"><i
+                            class="bi bi-arrow-left"></i></button>
+                    <div>
+                        <h1>Point of Sale</h1>
+                        <p id="posCashier"></p>
+                    </div>
+                    <label class="pos-search">
+                        <i class="bi bi-search" aria-hidden="true"></i>
+                        <input type="search" id="posSearch" placeholder="Search product or scan ID..."
+                            aria-label="Search product or scan ID" autocomplete="off">
+                    </label>
+                </div>
+
+                <div class="inv-pills" id="posPills" role="group" aria-label="Filter by category">
+                    <button type="button" data-cat="All" aria-pressed="true">All</button>
+                    <button type="button" data-cat="Retail" aria-pressed="false">Retail</button>
+                    <button type="button" data-cat="Wholesale" aria-pressed="false">Wholesale</button>
+                </div>
+
+                <div class="pos-grid" id="posGrid"></div>
+            </div>
+
+            <!-- RIGHT: order panel -->
+            <aside class="pos-order" aria-label="Current order">
+                <div class="pos-order-head">
+                    <h2>Order <small id="posOrderNo"></small></h2>
+                    <span class="pos-count" id="posCount">0 items</span>
+                </div>
+
+                <ul class="pos-lines" id="posLines"></ul>
+
+                <dl class="pos-totals" id="posTotals"></dl>
+
+                <span class="field-label">Payment method</span>
+                <div class="pos-seg" id="posMethods" role="group" aria-label="Payment method">
+                    <button type="button" data-method="Cash" aria-pressed="true">Cash</button>
+                    <button type="button" data-method="GCash" aria-pressed="false">GCash</button>
+                </div>
+
+                <!-- Cash -->
+                <div id="payCash">
+                    <label class="field-label" for="posReceived">Amount received</label>
+                    <div class="pos-cash">
+                        <input class="field-input" type="number" id="posReceived" min="0" step="0.01"
+                            placeholder="0.00">
+                        <span>Change</span>
+                        <strong id="posChange">₱0.00</strong>
+                    </div>
+                </div>
+
+                <!-- GCash -->
+                <div id="payWallet" hidden>
+                    <div class="pos-verify">
+                        <i class="bi bi-shield-check" aria-hidden="true"></i>
+                        <div>
+                            <b>Pay <span id="posQrAmount"></span> by GCash</b>
+                            <p>The cashier will give you the store's verified GCash account to send the payment to.
+                                Send the exact amount, then give the cashier your reference number.</p>
+                        </div>
+                    </div>
+                    <label class="field-label" for="posWalletRef">GCash reference number</label>
+                    <input class="field-input" id="posWalletRef" autocomplete="off">
+                    <p class="pos-note" id="posWalletNote"></p>
+                </div>
+
+                <p class="login-msg" id="posMsg" aria-live="polite"></p>
+
+                <div class="row g-2 pos-actions">
+                    <div class="col-4"><button type="button" class="btn w-100 inv-btn-line pos-void"
+                            id="posVoid">Void</button></div>
+                    <div class="col-4"><button type="button" class="btn w-100 inv-btn-line pos-hold"
+                            id="posHold">Hold</button></div>
+                    <div class="col-4"><button type="button" class="btn w-100 inv-btn-line"
+                            id="posRecall">Recall</button></div>
+                </div>
+                <button type="button" class="btn pos-main w-100" id="posFinalize">Finalize Sale</button>
+            </aside>
+        </div>
+
+        <!-- Inventory Content -->
+        <div class="dash-main" id="viewInventory" hidden>
+            <div class="page-head d-flex flex-wrap justify-content-between align-items-end gap-3">
+                <div>
+                    <h1 class="page-title">Inventory</h1>
+                    <p class="inv-sync">Live stock, synced <span id="invSync">0</span> seconds ago</p>
+                </div>
+                <button type="button" class="btn btn-bne btn-bne-orange" id="invAddBtn" data-access="admin">+ Add
+                    item</button>
+            </div>
+
+            <!-- Stat cards -->
+            <div class="row row-cols-2 row-cols-lg-3 g-3 mb-3" id="invStats"></div>
+
+            <!-- Category pills -->
+            <div class="inv-pills" id="invPills" role="group" aria-label="Filter by category">
+                <button type="button" data-cat="All" aria-pressed="true">All</button>
+                <button type="button" data-cat="Retail" aria-pressed="false">Retail</button>
+                <button type="button" data-cat="Wholesale" aria-pressed="false">Wholesale</button>
+            </div>
+
+            <!-- Product grid: 4 per row on desktop -->
+            <div class="row row-cols-1 row-cols-sm-2 row-cols-lg-3 row-cols-xl-4 g-3" id="invGrid"></div>
+        </div>
+
+        <!-- Employee Content -->
+        <div class="dash-main" id="viewEmployee" hidden>
+            <div class="page-head d-flex flex-wrap justify-content-between align-items-end gap-3">
+                <h1 class="page-title">Employee</h1>
+                <button type="button" class="btn btn-bne btn-bne-orange" id="empAddBtn">+ Add employee</button>
+            </div>
+
+            <!-- Search (full width) -->
+            <label class="visually-hidden" for="empSearch">Search an employee</label>
+            <input type="search" class="field-input emp-search" id="empSearch" placeholder="Search an employee"
+                autocomplete="off">
+
+            <!-- Employee list (rows are rendered from the "employees" array in the script) -->
+            <div class="emp-wrap table-responsive">
+                <table class="emp-table">
+                    <thead>
+                        <tr>
+                            <th scope="col">Employee</th>
+                            <th scope="col">Sales today</th>
+                            <th scope="col">Order count</th>
+                            <th scope="col"><span class="visually-hidden">Actions</span></th>
+                        </tr>
+                    </thead>
+                    <tbody id="empRows"></tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Transaction Content -->
+        <div class="dash-main" id="viewTransaction" hidden>
+            <div class="page-head">
+                <h1 class="page-title">Transaction</h1>
+                <p class="inv-sync tx-sub">Every sale, newest first</p>
+            </div>
+
+            <!-- Search + type filter -->
+            <div class="row g-3 align-items-center mb-3 tx-tools">
+                <div class="col-12 col-lg">
+                    <label class="visually-hidden" for="txSearch">Search transactions</label>
+                    <input type="search" class="field-input tx-search" id="txSearch"
+                        placeholder="Search item, model, ID, cashier, date, total or receipt #" autocomplete="off">
+                </div>
+                <div class="col-12 col-lg-auto">
+                    <div class="inv-pills tx-pills" id="txPills" role="group" aria-label="Filter by type">
+                        <button type="button" data-cat="All" aria-pressed="true">All</button>
+                        <button type="button" data-cat="Retail" aria-pressed="false">Retail</button>
+                        <button type="button" data-cat="Wholesale" aria-pressed="false">Wholesale</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Transaction history (rows are rendered from the "transactions" array in the script) -->
+            <div class="emp-wrap table-responsive">
+                <table class="emp-table tx-table">
+                    <thead>
+                        <tr>
+                            <th scope="col">Equipment</th>
+                            <th scope="col">Date and time</th>
+                            <th scope="col" data-access="admin">Cashier / Admin</th>
+                            <th scope="col" class="tx-r">Total</th>
+                            <th scope="col"><span class="visually-hidden">Actions</span></th>
+                        </tr>
+                    </thead>
+                    <tbody id="txRows"></tbody>
+                </table>
+            </div>
+            <p class="tx-foot" id="txFoot" aria-live="polite"></p>
+        </div>
+
+        <!-- Audit Content -->
+        <div class="dash-main" id="viewAudit" hidden>
+            <div class="page-head">
+                <h1 class="page-title">Audit</h1>
+                <p class="inv-sync au-sub">A record of every change made in Inventory, Employee and Transaction,
+                    whether it worked or failed, newest first.</p>
+            </div>
+
+            <!-- Search + module filter -->
+            <div class="row g-3 align-items-center mb-3 au-tools">
+                <div class="col-12 col-lg">
+                    <label class="visually-hidden" for="auSearch">Search audit log</label>
+                    <input type="search" class="field-input au-search" id="auSearch"
+                        placeholder="Search audit ID, details or employee" autocomplete="off">
+                </div>
+                <div class="col-12 col-lg-auto">
+                    <div class="au-pills" id="auPills" role="group" aria-label="Filter by module">
+                        <button type="button" data-cat="All" aria-pressed="true">All</button>
+                        <button type="button" data-cat="Inventory" aria-pressed="false">Inventory</button>
+                        <button type="button" data-cat="Employee" aria-pressed="false">Employee</button>
+                        <button type="button" data-cat="Transaction" aria-pressed="false">Transaction</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Audit log (rows are rendered from the "audits" array in the script) -->
+            <div class="emp-wrap table-responsive">
+                <table class="emp-table au-table">
+                    <thead>
+                        <tr>
+                            <th scope="col">ID</th>
+                            <th scope="col">Activity</th>
+                            <th scope="col">Changed by</th>
+                            <th scope="col"><span class="visually-hidden">Details</span></th>
+                        </tr>
+                    </thead>
+                    <tbody id="auRows"></tbody>
+                </table>
+            </div>
+            <p class="tx-foot" id="auFoot" aria-live="polite"></p>
+        </div>
+
+        <!-- My Profile Content (opens from the user card at the bottom of the sidebar) -->
+        <div class="dash-main" id="viewProfile" hidden>
+            <div class="page-head">
+                <h1 class="page-title">My Profile</h1>
+            </div>
+
+            <!-- Details: avatar card + editable fields -->
+            <section class="pf-box" aria-labelledby="pfDetailsTitle">
+                <h2 class="visually-hidden" id="pfDetailsTitle">My details</h2>
+                <div class="row g-4 pf-top">
+                    <div class="col-12 col-md-5 col-lg-4 col-xl-3">
+                        <div class="pf-card">
+                            <div class="pf-avatar" id="pfAvatar" aria-hidden="true"></div>
+                            <p class="pf-card-name" id="pfCardName"></p>
+                            <p class="pf-card-meta" id="pfCardMeta"></p>
+
+                            <div class="pf-photo" data-access="admin">
+                                <input type="file" class="visually-hidden" id="pfFile" accept="image/png, image/jpeg">
+                                <label class="pf-photo-btn" for="pfFile"><i class="bi bi-camera-fill"
+                                        aria-hidden="true"></i>
+                                    <span id="pfPhotoLabel">Add photo</span></label>
+                                <button type="button" class="pf-photo-remove" id="pfPhotoRemove" hidden>Remove</button>
+                                <p class="pf-photo-hint">JPG or PNG, up to 5 MB</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <form class="col-12 col-md-7 col-lg-8 col-xl-9 pf-form" id="pfForm" data-access="admin" novalidate>
+                        <label class="pf-label" for="pfName">Full name</label>
+                        <input class="pf-input" id="pfName" autocomplete="off">
+
+                        <!-- Previous password (only when the account already has one) -->
+                        <div id="pfOldWrap" hidden>
+                            <label class="pf-label" for="pfOld"><span id="pfOldLabel">Previous password</span></label>
+                            <input class="pf-input" id="pfOld" type="password" autocomplete="off"
+                                placeholder="Enter previous password">
+                        </div>
+
+                        <label class="pf-label" for="pfSecret"><span id="pfSecretLabel">New password</span>
+                            <small>(leave blank to keep current)</small></label>
+                        <input class="pf-input" id="pfSecret" type="password" autocomplete="new-password"
+                            placeholder="Enter new password">
+                        <div class="form-check mt-2">
+                            <input class="form-check-input" type="checkbox" id="pfShow">
+                            <label class="form-check-label" for="pfShow">Show password</label>
+                        </div>
+
+                        <label class="pf-label" for="pfPhone">Contact number</label>
+                        <input class="pf-input" id="pfPhone" inputmode="numeric" maxlength="11"
+                            placeholder="09XXXXXXXXX" autocomplete="off">
+
+                        <p class="login-msg" id="pfMsg" aria-live="polite"></p>
+
+                        <div class="pf-actions">
+                            <button type="submit" class="btn btn-bne btn-bne-plum" id="pfSave">Save
+                                changes</button>
+                        </div>
+                    </form>
+
+                    <!-- Cashiers: read-only details (only the admin can change them) -->
+                    <div class="col-12 col-md-7 col-lg-8 col-xl-9 pf-form" data-access="cashier">
+                        <span class="pf-label">Full name</span>
+                        <div class="pf-static" id="pfRoName"></div>
+
+                        <span class="pf-label">Employee ID</span>
+                        <div class="pf-static" id="pfRoId"></div>
+
+                        <span class="pf-label">Role</span>
+                        <div class="pf-static" id="pfRoRole"></div>
+
+                        <span class="pf-label">Account created</span>
+                        <div class="pf-static" id="pfRoCreated"></div>
+
+                        <p class="pf-note">These details cannot be changed here. Ask the admin if something is wrong.
+                        </p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Login and logout history -->
+            <section class="panel pf-hist">
+                <div class="panel-head d-flex flex-wrap justify-content-between align-items-center gap-2">
+                    <h2 class="m-0 fs-6">Login &amp; Logout History</h2>
+                    <button type="button" class="pf-download" id="pfDownload">Download Session History</button>
+                </div>
+                <div class="panel-body">
+                    <div class="emp-hist-wrap table-responsive">
+                        <table class="emp-hist">
+                            <thead>
+                                <tr>
+                                    <th scope="col">Date</th>
+                                    <th scope="col">Login time</th>
+                                    <th scope="col">Status</th>
+                                    <th scope="col">Logout time</th>
+                                    <th scope="col">Duration</th>
+                                    <th scope="col">Status</th>
+                                </tr>
+                            </thead>
+                            <tbody id="pfRows"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+        </div>
+    </section>
+
+    <!-- Audit: full entry details -->
+    <div class="modal fade inv-modal" id="auDetails" tabindex="-1" aria-labelledby="auDTitle" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
+            <div class="modal-content">
+                <div class="modal-body">
+                    <h2 class="inv-title" id="auDTitle">Audit details</h2>
+                    <div class="row row-cols-1 row-cols-sm-2 g-2" id="auDFacts"></div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-bne btn-bne-plum w-100" data-bs-dismiss="modal">Close</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Item Details Pop Up -->
+    <div class="modal fade inv-modal" id="invDetails" tabindex="-1" aria-labelledby="invDName" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
+            <div class="modal-content">
+                <div class="inv-photo inv-photo-lg">
+                    <div id="invDPhoto"></div>
+                    <button type="button" class="inv-close" data-bs-dismiss="modal" aria-label="Close">&times;</button>
+                </div>
+                <div class="modal-body">
+                    <div class="d-flex gap-2 mb-2" id="invDBadges"></div>
+                    <h2 class="inv-title" id="invDName"></h2>
+                    <p class="inv-sku" id="invDSku"></p>
+                    <div class="row row-cols-2 g-2 mb-2" id="invDFacts"></div>
+
+                    <div class="inv-box" data-access="admin">
+                        <h3 class="inv-subtitle">Audit history</h3>
+                        <ul class="inv-audits" id="invDAudits"></ul>
+                    </div>
+
+                    <!-- Audit count (opens on Start audit) -->
+                    <form class="mt-2" id="invAuditForm" data-access="admin" hidden novalidate>
+                        <label class="field-label" for="invCount">Counted quantity</label>
+                        <div class="pin-row">
+                            <input class="field-input" type="number" id="invCount" min="0" step="1">
+                            <button type="submit" class="btn btn-bne btn-bne-plum">Save count</button>
+                        </div>
+                        <p class="login-msg error" id="invAuditMsg" aria-live="polite"></p>
+                    </form>
+                </div>
+                <div class="modal-footer inv-foot" data-access="admin">
+                    <button type="button" class="btn inv-btn-line" id="invEditBtn">Edit item</button>
+                    <button type="button" class="btn btn-bne btn-bne-orange" id="invAuditBtn">Start audit</button>
+                    <button type="button" class="btn inv-btn-del" id="invDelBtn"><i class="bi bi-trash"
+                            aria-hidden="true"></i> Delete product</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Add / Edit Item Pop Up -->
+    <div class="modal fade inv-modal" id="invFormModal" tabindex="-1" aria-labelledby="invFormTitle" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
+            <form class="modal-content" id="invForm" novalidate>
+                <div class="modal-body">
+                    <h2 class="inv-title mb-3" id="invFormTitle">Add item</h2>
+
+                    <div class="d-flex align-items-center gap-3">
+                        <div class="inv-drop" id="invPreview"><i class="bi bi-upload"></i></div>
+                        <div>
+                            <label class="btn inv-btn-line" for="invFile">Upload photo</label>
+                            <input type="file" class="visually-hidden" id="invFile" accept="image/png, image/jpeg">
+                            <p class="inv-hint">JPG or PNG, up to 5 MB</p>
+                        </div>
+                    </div>
+
+                    <label class="field-label" for="invName">Item name (must be unique)</label>
+                    <input class="field-input" id="invName" placeholder="e.g. Solar Panel Kit 5kW">
+
+                    <label class="field-label" for="invModel">Model # (SKU, must be unique)</label>
+                    <input class="field-input" id="invModel" placeholder="e.g. SPK-5000" autocomplete="off">
+
+                    <div class="row g-2">
+                        <div class="col-4">
+                            <label class="field-label" for="invPrice">Price (₱)</label>
+                            <input class="field-input" type="number" id="invPrice" min="0" step="0.01"
+                                placeholder="0.00">
+                        </div>
+                        <div class="col-4">
+                            <label class="field-label" for="invDisc">Discount (%)</label>
+                            <input class="field-input" type="number" id="invDisc" min="0" max="100" placeholder="0">
+                        </div>
+                        <div class="col-4">
+                            <label class="field-label" for="invStock">Item stock</label>
+                            <input class="field-input" type="number" id="invStock" min="0" step="1" placeholder="0">
+                        </div>
+                    </div>
+
+                    <div class="row g-2">
+                        <div class="col-6">
+                            <label class="field-label" for="invWsPrice">Wholesale price (₱ each)</label>
+                            <input class="field-input" type="number" id="invWsPrice" min="0" step="0.01"
+                                placeholder="Optional">
+                        </div>
+                        <div class="col-6">
+                            <label class="field-label" for="invWsMin">Wholesale from (qty)</label>
+                            <input class="field-input" type="number" id="invWsMin" min="2" step="1"
+                                placeholder="e.g. 50">
+                        </div>
+                    </div>
+                    <p class="inv-hint">Buyers who take at least this quantity pay the wholesale price for each
+                        unit. Leave both blank if there is none.</p>
+
+                    <span class="field-label">Category</span>
+                    <div class="inv-seg" role="radiogroup" aria-label="Category">
+                        <label><input type="radio" name="invCat" value="Retail" checked><span>Retail</span></label>
+                        <label><input type="radio" name="invCat" value="Wholesale"><span>Wholesale</span></label>
+                    </div>
+                    <p class="inv-hint">Shows as a <span class="inv-tag" id="invCatHint">Retail</span> badge on the
+                        item.
+                    </p>
+
+                    <label class="field-label" for="invWarranty">Warranty (months, optional)</label>
+                    <input class="field-input" type="number" id="invWarranty" min="0" step="1" placeholder="e.g. 24">
+                    <p class="login-msg error" id="invFormMsg" aria-live="polite"></p>
+                </div>
+                <div class="modal-footer flex-nowrap">
+                    <button type="button" class="btn inv-btn-line w-25" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-bne btn-bne-orange w-75">Save item</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Inventory: Delete Product Pop Up -->
+    <div class="modal fade inv-modal emp-modal" id="invDelModal" tabindex="-1" aria-labelledby="invDelTitle"
+        aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-body">
+                    <h2 class="inv-title" id="invDelTitle">Delete product</h2>
+                    <p class="emp-sub" id="invDelSub"></p>
+                    <p class="mb-0 mt-3" id="invDelWarn"></p>
+                </div>
+                <div class="modal-footer flex-nowrap">
+                    <button type="button" class="btn inv-btn-line w-25" data-bs-dismiss="modal">Cancel</button>
+                    <button type="button" class="btn btn-bne emp-btn-danger w-75" id="invDelConfirm">Delete
+                        product</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Employee: Add / Edit Pop Up (no Position: every employee is a cashier) -->
+    <div class="modal fade inv-modal emp-modal" id="empFormModal" tabindex="-1" aria-labelledby="empFormTitle"
+        aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
+            <form class="modal-content" id="empForm" novalidate>
+                <div class="modal-body">
+                    <h2 class="inv-title" id="empFormTitle">Add employee</h2>
+                    <p class="emp-sub" id="empFormSub">New employee account</p>
+
+                    <!-- Photo upload with preview -->
+                    <div class="d-flex align-items-center gap-3 mb-1">
+                        <div class="inv-drop emp-drop" id="empPreview"><i class="bi bi-upload"></i></div>
+                        <div>
+                            <label class="btn inv-btn-line" for="empFile">Upload photo</label>
+                            <input type="file" class="visually-hidden" id="empFile" accept="image/png, image/jpeg">
+                            <p class="inv-hint">JPG or PNG, up to 5 MB</p>
+                        </div>
+                    </div>
+
+                    <label class="field-label" for="empName">Full name</label>
+                    <input class="field-input" id="empName" placeholder="Enter name" autocomplete="off">
+
+                    <div class="row g-2">
+                        <div class="col-6">
+                            <label class="field-label" for="empIdField" id="empIdLabel">Employee ID (auto)</label>
+                            <input class="field-input emp-locked" id="empIdField" readonly>
+                        </div>
+                        <div class="col-6">
+                            <label class="field-label" for="empPhone">Contact number</label>
+                            <input class="field-input" id="empPhone" inputmode="numeric" maxlength="11"
+                                placeholder="09XXXXXXXXX" autocomplete="off">
+                        </div>
+                    </div>
+
+                    <label class="field-label" for="empRole">Role</label>
+                    <select class="field-input" id="empRole">
+                        <option value="Cashier">Cashier</option>
+                        <option value="Admin">Admin</option>
+                    </select>
+                    <p class="inv-hint" id="empRoleHint"></p>
+
+                    <!-- Previous password: only shown when editing an account that already has one -->
+                    <div id="empOldWrap" hidden>
+                        <label class="field-label" for="empOld" id="empOldLabel">Previous password</label>
+                        <div class="pin-row">
+                            <input class="field-input" id="empOld" type="password" autocomplete="off"
+                                placeholder="Enter previous password">
+                            <button type="button" class="btn-show" id="toggleEmpOld">Show</button>
+                        </div>
+                    </div>
+
+                    <label class="field-label" for="empPin" id="empPinLabel">Password (8 characters)</label>
+                    <div class="pin-row">
+                        <input class="field-input" id="empPin" type="password" maxlength="8"
+                            placeholder="Enter password" autocomplete="new-password">
+                        <button type="button" class="btn-show" id="toggleEmpPin">Show</button>
+                    </div>
+                    <p class="login-msg error" id="empFormMsg" aria-live="polite"></p>
+                </div>
+                <div class="modal-footer flex-nowrap">
+                    <button type="button" class="btn inv-btn-line w-25" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-bne btn-bne-orange w-75" id="empSubmit">Add employee</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Employee: History Pop Up (login and logout sessions) -->
+    <div class="modal fade inv-modal emp-modal" id="empHistModal" tabindex="-1" aria-labelledby="empHistTitle"
+        aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable modal-lg">
+            <div class="modal-content">
+                <div class="modal-body">
+                    <h2 class="inv-title" id="empHistTitle">History</h2>
+                    <p class="emp-sub" id="empHistSub"></p>
+                    <div class="emp-hist-wrap table-responsive">
+                        <table class="emp-hist">
+                            <thead>
+                                <tr>
+                                    <th scope="col">Date</th>
+                                    <th scope="col">Login time</th>
+                                    <th scope="col">Status</th>
+                                    <th scope="col">Logout time</th>
+                                    <th scope="col">Duration</th>
+                                    <th scope="col">Status</th>
+                                </tr>
+                            </thead>
+                            <tbody id="empHistRows"></tbody>
+                        </table>
+                    </div>
+                </div>
+                <div class="modal-footer flex-nowrap">
+                    <button type="button" class="btn inv-btn-line w-25" data-bs-dismiss="modal">Close</button>
+                    <button type="button" class="btn btn-bne btn-bne-orange w-75" id="empDownload">Download session
+                        history</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Employee: Pause Pop Up (pausing keeps the account and ALL of its transaction history) -->
+    <div class="modal fade inv-modal emp-modal" id="empPauseModal" tabindex="-1" aria-labelledby="empPauseTitle"
+        aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-body">
+                    <h2 class="inv-title" id="empPauseTitle">Pause</h2>
+                    <p class="emp-sub" id="empPauseSub"></p>
+                    <p class="mb-0 mt-3">Pause this employee? They can’t log in until an admin resumes the account.
+                        Their transaction history is kept.</p>
+                </div>
+                <div class="modal-footer flex-nowrap">
+                    <button type="button" class="btn inv-btn-line w-25" data-bs-dismiss="modal">Cancel</button>
+                    <button type="button" class="btn btn-bne btn-bne-orange w-75" id="empPauseConfirm">Pause
+                        employee</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- POS: Confirm Order Pop Up -->
+    <div class="modal fade inv-modal pos-modal" id="posConfirm" tabindex="-1" aria-labelledby="posConfirmTitle"
+        aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
+            <div class="modal-content">
+                <div class="modal-body">
+                    <h2 class="inv-title" id="posConfirmTitle">Confirm order</h2>
+                    <p class="pos-sub" id="posConfirmSub"></p>
+                    <ul class="pos-summary" id="posConfirmLines"></ul>
+                    <dl class="pos-totals" id="posConfirmTotals"></dl>
+                    <dl class="pos-pay" id="posConfirmPay"></dl>
+                </div>
+                <div class="modal-footer flex-nowrap">
+                    <button type="button" class="btn inv-btn-line" data-bs-dismiss="modal">Back to order</button>
+                    <button type="button" class="btn pos-main flex-grow-1" id="posConfirmBtn">Confirm</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Transaction: View details (receipt, warranty countdown, return) -->
+    <div class="modal fade inv-modal tx-modal" id="txDetails" tabindex="-1" aria-labelledby="txdName"
+        aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
+            <div class="modal-content">
+                <div class="modal-body">
+                    <h2 class="inv-title" id="txdName"></h2>
+                    <p class="emp-sub" id="txdSub"></p>
+
+                    <div class="row row-cols-2 g-2 mb-3" id="txdFacts"></div>
+
+                    <!-- Click to open the receipt of this sale -->
+                    <button type="button" class="btn inv-btn-line w-100 mb-3" id="txdReceiptBtn">
+                        <i class="bi bi-receipt" aria-hidden="true"></i> <span id="txdReceiptLabel"></span>
+                    </button>
+
+                    <!-- Warranty countdown starts on the purchase date -->
+                    <div class="inv-box mb-3">
+                        <h3 class="inv-subtitle">Warranty</h3>
+                        <div id="txdWarranty"></div>
+                    </div>
+
+                    <!-- Return: only while the item is still under warranty -->
+                    <div class="inv-box">
+                        <h3 class="inv-subtitle">Return</h3>
+                        <div id="txdReturnInfo"></div>
+
+                        <!-- Step 1: staff checks the item. Pick Fails or Passes, then press Confirm -->
+                        <div id="txCheck" hidden>
+                            <p class="mb-2"><b>Staff check.</b> Inspect the item with the customer and confirm it is the
+                                item on this receipt. Choose the result, then press Confirm.</p>
+                            <div class="d-flex gap-2" role="group" aria-label="Staff check result">
+                                <button type="button" class="btn inv-btn-line w-50 tx-pick" id="txCheckFail"
+                                    aria-pressed="false">Item fails check</button>
+                                <button type="button" class="btn inv-btn-line w-50 tx-pick" id="txCheckPass"
+                                    aria-pressed="false">Item passes check</button>
+                            </div>
+                            <div class="d-flex gap-2 mt-2">
+                                <button type="button" class="btn inv-btn-line w-50" id="txCheckCancel">Cancel</button>
+                                <button type="button" class="btn btn-bne btn-bne-plum w-50" id="txCheckConfirm"
+                                    disabled>Confirm</button>
+                            </div>
+                        </div>
+                        <button type="button" class="btn emp-btn-del w-100 mt-2" id="txReturnBtn">Return item</button>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-bne btn-bne-plum w-100" data-bs-dismiss="modal">Close</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Transaction: Return decision pop up -->
+    <div class="modal fade inv-modal tx-modal" id="txDecision" tabindex="-1" aria-labelledby="txDecTitle"
+        aria-hidden="true" data-bs-backdrop="static" data-bs-keyboard="false">
+        <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
+            <div class="modal-content">
+                <div class="modal-body">
+                    <h2 class="inv-title" id="txDecTitle"></h2>
+                    <p class="emp-sub" id="txDecSub"></p>
+                    <p class="tx-dec-badge" id="txDecBadge"></p>
+
+                    <label class="field-label" for="txDecReason" id="txDecReasonLabel"></label>
+                    <select class="field-input" id="txDecReason"></select>
+
+                    <label class="field-label" for="txDecNote">Details (required if you choose Other)</label>
+                    <textarea class="field-input" id="txDecNote" rows="3" maxlength="200"
+                        placeholder="Add more details"></textarea>
+
+                    <div id="txDecRestock">
+                        <span class="field-label">Restock item?</span>
+                        <div class="inv-seg" role="radiogroup" aria-label="Restock item">
+                            <label><input type="radio" name="txRestock" value="yes"><span>Yes, restock</span></label>
+                            <label><input type="radio" name="txRestock" value="no"><span>No, don’t
+                                    restock</span></label>
+                        </div>
+                        <p class="inv-hint">Yes puts the returned units back in stock. Choose No for defective or
+                            damaged items.</p>
+                    </div>
+
+                    <p class="login-msg error" id="txDecMsg" aria-live="polite"></p>
+                </div>
+                <div class="modal-footer flex-nowrap">
+                    <button type="button" class="btn inv-btn-line w-50" id="txDecCancel">Cancel</button>
+                    <button type="button" class="btn btn-bne btn-bne-plum w-50" id="txDecConfirm">Confirm</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Enlarged receipt QR -->
+    <div class="qr-zoom" id="qrZoom" hidden role="dialog" aria-modal="true" aria-label="Receipt QR code">
+        <div class="qr-zoom-card">
+            <div class="qr-zoom-img" id="qrZoomImg"></div>
+            <b>Scan to open your digital receipt</b>
+            <p>Hold the phone steady, about 20 cm from the screen. Click anywhere to close.</p>
+            <button type="button" class="btn pos-main w-100" id="qrZoomClose">Close</button>
+        </div>
+    </div>
+
+    <!-- POS: Receipt Pop Up -->
+    <div class="modal fade inv-modal pos-modal" id="posReceipt" tabindex="-1" aria-label="Sales receipt"
+        aria-hidden="true" data-bs-backdrop="static" data-bs-keyboard="false">
+        <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
+            <div class="modal-content">
+                <div class="modal-body">
+                    <div class="pos-paper">
+                        <svg class="pos-logo" viewBox="0 0 336 325" role="img" aria-label="BNE TrackPOS">
+                            <path fill-rule="evenodd" fill="#000"
+                                d="M267.033 44.4033H255.035V75H335.035V116H255.035V152H308.035V193H255.035V233H335.035V274H255.035V274.019H214.035V273.788L146.035 156.009V274H70.5557C48.9338 274 31.7692 269.069 19.0615 259.206C6.35393 249.154 7.56106e-05 235.782 0 219.092C0 206.764 3.12892 196.332 9.3877 187.797C15.6467 179.072 26.9328 172.813 43.2441 169.02C31.1055 164.468 22.76 158.777 18.208 151.949C13.4664 144.932 11.0948 136.681 11.0947 127.198C11.0947 111.646 16.785 99.0324 28.165 89.3594C39.545 79.6864 56.0461 74.8496 77.668 74.8496H144.811V75H146.035L214.035 192.779V44.4033H203.035L235.034 0L267.033 44.4033ZM74.2539 189.504C63.443 189.504 55.0974 191.59 49.2178 195.763C43.3385 199.935 40.3986 205.625 40.3984 212.832C40.3984 221.557 43.3382 228.006 49.2178 232.179C55.0974 236.162 63.443 238.153 74.2539 238.153H104.98V189.504H74.2539ZM81.3662 110.412C70.5555 110.412 62.8742 112.594 58.3223 116.956C53.7703 121.129 51.4941 126.629 51.4941 133.457C51.4941 141.423 53.7703 147.398 58.3223 151.381C62.8742 155.174 70.5556 157.07 81.3662 157.07H104.98V110.412H81.3662Z" />
+                            <path fill="#fff" d="M257.035 75H261.035V116H257.035V75Z" />
+                            <path fill="#fff" d="M264.035 75H278.035V116H264.035V75Z" />
+                            <path fill="#fff" d="M281.035 75H283.035V116H281.035V75Z" />
+                            <path fill="#fff" d="M286.035 75H288.035V116H286.035V75Z" />
+                            <path fill="#fff" d="M300.035 233H304.035V274H300.035V233Z" />
+                            <path fill="#fff" d="M309.035 233H323.035V274H309.035V233Z" />
+                            <path fill="#fff" d="M284.035 233H298.035V274H284.035V233Z" />
+                            <path fill="#fff" d="M326.035 233H328.035V274H326.035V233Z" />
+                            <path fill="#fff" d="M331.035 233H333.035V274H331.035V233Z" />
+                            <path fill="#fff" d="M267.035 233H269.035V274H267.035V233Z" />
+                            <path fill="#fff" d="M272.035 233H274.035V274H272.035V233Z" />
+                            <path fill="#fff" d="M257.035 233H259.035V274H257.035V233Z" />
+                            <path fill="#fff" d="M262.035 233H264.035V274H262.035V233Z" />
+                            <path fill="#000" d="M83.75 324V295.3H73.75V289H100.75V295.3H90.75V324H83.75Z" />
+                            <path fill="#000"
+                                d="M99.0234 324V298H105.573V302.95C106.007 301.083 106.89 299.667 108.223 298.7C109.557 297.7 111.357 297.267 113.623 297.4V303.75H112.673C110.74 303.75 109.107 304.367 107.773 305.6C106.44 306.833 105.773 308.533 105.773 310.7V324H99.0234Z" />
+                            <path fill="#000"
+                                d="M126.45 324.65C124.083 324.65 121.916 324.05 119.95 322.85C118.016 321.617 116.466 319.983 115.3 317.95C114.166 315.883 113.6 313.6 113.6 311.1C113.6 309.233 113.933 307.483 114.6 305.85C115.266 304.183 116.183 302.733 117.35 301.5C118.516 300.233 119.866 299.25 121.4 298.55C122.966 297.817 124.65 297.45 126.45 297.45C128.716 297.45 130.483 297.883 131.75 298.75C133.016 299.583 134 300.7 134.7 302.1V298H141.4V324H134.85V319.75C134.15 321.217 133.15 322.4 131.85 323.3C130.583 324.2 128.783 324.65 126.45 324.65ZM127.55 318.55C129.05 318.55 130.333 318.217 131.4 317.55C132.5 316.85 133.35 315.933 133.95 314.8C134.55 313.667 134.85 312.433 134.85 311.1C134.85 309.733 134.55 308.483 133.95 307.35C133.35 306.217 132.5 305.3 131.4 304.6C130.333 303.9 129.05 303.55 127.55 303.55C126.116 303.55 124.85 303.9 123.75 304.6C122.683 305.267 121.85 306.167 121.25 307.3C120.65 308.433 120.35 309.683 120.35 311.05C120.35 312.35 120.65 313.583 121.25 314.75C121.85 315.883 122.683 316.8 123.75 317.5C124.85 318.2 126.116 318.55 127.55 318.55Z" />
+                            <path fill="#000"
+                                d="M157.81 324.65C155.943 324.65 154.193 324.3 152.56 323.6C150.96 322.9 149.543 321.933 148.31 320.7C147.077 319.433 146.11 317.983 145.41 316.35C144.743 314.683 144.41 312.9 144.41 311C144.41 308.467 144.993 306.183 146.16 304.15C147.36 302.083 148.993 300.433 151.06 299.2C153.16 297.967 155.527 297.35 158.16 297.35C160.527 297.317 162.643 297.733 164.51 298.6C166.377 299.467 167.86 300.667 168.96 302.2L163.76 306.45C163.16 305.55 162.377 304.833 161.41 304.3C160.477 303.767 159.427 303.5 158.26 303.5C156.827 303.5 155.577 303.85 154.51 304.55C153.443 305.217 152.61 306.117 152.01 307.25C151.443 308.383 151.16 309.633 151.16 311C151.16 312.333 151.46 313.583 152.06 314.75C152.693 315.883 153.543 316.8 154.61 317.5C155.71 318.167 156.977 318.5 158.41 318.5C159.71 318.5 160.81 318.217 161.71 317.65C162.61 317.05 163.393 316.3 164.06 315.4L168.96 319.65C167.727 321.217 166.193 322.45 164.36 323.35C162.56 324.217 160.377 324.65 157.81 324.65Z" />
+                            <path fill="#000"
+                                d="M171.631 324V287.5H178.381V308.5L188.131 298H197.731L185.481 310.1L197.781 324H188.831L178.381 311.65V324H171.631Z" />
+                            <path fill="#000"
+                                d="M200.012 324V289H211.812C215.745 289 218.828 289.933 221.062 291.8C223.328 293.633 224.462 296.383 224.462 300.05C224.462 303.75 223.328 306.55 221.062 308.45C218.828 310.35 215.745 311.3 211.812 311.3H207.012V324H200.012ZM207.012 305H211.412C213.312 305 214.778 304.6 215.812 303.8C216.845 303 217.362 301.767 217.362 300.1C217.362 298.433 216.845 297.217 215.812 296.45C214.778 295.65 213.312 295.25 211.412 295.25H207.012V305Z" />
+                            <path fill="#000"
+                                d="M244.453 324.65C241.853 324.65 239.436 324.183 237.203 323.25C235.003 322.317 233.07 321.017 231.403 319.35C229.77 317.683 228.486 315.767 227.553 313.6C226.653 311.4 226.203 309.05 226.203 306.55C226.203 304.05 226.653 301.7 227.553 299.5C228.486 297.3 229.77 295.367 231.403 293.7C233.07 292.033 235.003 290.733 237.203 289.8C239.436 288.833 241.853 288.35 244.453 288.35C247.053 288.35 249.453 288.833 251.653 289.8C253.853 290.733 255.77 292.033 257.403 293.7C259.036 295.367 260.303 297.3 261.203 299.5C262.136 301.7 262.603 304.05 262.603 306.55C262.603 309.05 262.136 311.4 261.203 313.6C260.303 315.767 259.036 317.683 257.403 319.35C255.77 321.017 253.853 322.317 251.653 323.25C249.453 324.183 247.053 324.65 244.453 324.65ZM244.453 318.15C246.72 318.15 248.653 317.633 250.253 316.6C251.886 315.533 253.136 314.117 254.003 312.35C254.903 310.583 255.353 308.65 255.353 306.55C255.353 304.417 254.903 302.467 254.003 300.7C253.136 298.933 251.886 297.517 250.253 296.45C248.653 295.383 246.72 294.85 244.453 294.85C242.186 294.85 240.22 295.383 238.553 296.45C236.92 297.517 235.653 298.933 234.753 300.7C233.886 302.467 233.453 304.417 233.453 306.55C233.453 308.65 233.886 310.583 234.753 312.35C235.653 314.117 236.92 315.533 238.553 316.6C240.22 317.633 242.186 318.15 244.453 318.15Z" />
+                            <path fill="#000"
+                                d="M276.793 324.65C274.026 324.65 271.476 324.067 269.143 322.9C266.843 321.7 264.926 319.767 263.393 317.1L269.443 313.25C270.343 315.05 271.476 316.367 272.843 317.2C274.209 318 275.659 318.4 277.193 318.4C278.826 318.4 280.109 318.033 281.043 317.3C281.976 316.567 282.443 315.6 282.443 314.4C282.443 313.233 282.076 312.3 281.343 311.6C280.609 310.9 279.626 310.333 278.393 309.9C277.193 309.467 275.876 309.067 274.443 308.7C271.743 308 269.593 306.85 267.993 305.25C266.393 303.617 265.593 301.483 265.593 298.85C265.593 296.75 266.109 294.917 267.143 293.35C268.176 291.783 269.609 290.567 271.443 289.7C273.309 288.833 275.476 288.4 277.943 288.4C280.676 288.4 282.959 288.967 284.793 290.1C286.626 291.233 288.193 292.833 289.493 294.9L283.493 298.6C282.659 297.233 281.793 296.233 280.893 295.6C279.993 294.967 278.893 294.65 277.593 294.65C276.193 294.65 275.026 295 274.093 295.7C273.193 296.4 272.743 297.333 272.743 298.5C272.743 299.8 273.276 300.75 274.343 301.35C275.443 301.917 276.759 302.433 278.293 302.9C279.326 303.233 280.476 303.633 281.743 304.1C283.043 304.533 284.293 305.15 285.493 305.95C286.693 306.717 287.676 307.75 288.443 309.05C289.209 310.35 289.593 312 289.593 314C289.593 316.1 289.076 317.95 288.043 319.55C287.009 321.15 285.543 322.4 283.643 323.3C281.743 324.2 279.459 324.65 276.793 324.65Z" />
+                        </svg>
+                        <div class="pos-store">
+                            <b id="rcStoreName"></b>
+                            <span id="rcStoreAddr"></span>
+                            <span id="rcStoreContact"></span>
+                        </div>
+                        <p class="pos-center">Sales receipt</p>
+                        <dl class="pos-pay pos-rule" id="rcInfo"></dl>
+                        <ul class="pos-summary pos-rule" id="rcLines"></ul>
+                        <dl class="pos-pay" id="rcTotals"></dl>
+                        <dl class="pos-pay pos-rule" id="rcPay"></dl>
+                        <div class="pos-rule">
+                            <h3>Warranty</h3>
+                            <div id="rcWarranty"></div>
+                            <small>Keep this receipt for warranty claims.</small>
+                        </div>
+                        <div class="pos-qr pos-qr-receipt">
+                            <div class="pos-qr-img" id="rcQr" role="button" tabindex="0" aria-label="Enlarge QR code"
+                                title="Click to enlarge"></div>
+                            <div>
+                                <b>Scan to open your digital receipt</b>
+                                <p>Opens this order and your warranty details on your phone, where you can download it.
+                                    Tap the QR code to enlarge it.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn pos-main w-100" id="posReceiptDone"
+                        data-bs-dismiss="modal">Close</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- POS: Payment Successful Pop Up (receipt summary + QR; the customer scans the QR to open and download the receipt) -->
+    <div class="modal fade inv-modal pos-modal" id="posSuccess" tabindex="-1" aria-labelledby="posSuccessTitle"
+        aria-hidden="true" data-bs-backdrop="static" data-bs-keyboard="false">
+        <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
+            <div class="modal-content">
+                <div class="modal-body">
+                    <div class="pos-success-icon" aria-hidden="true"><i class="bi bi-check-lg"></i></div>
+                    <h2 class="inv-title" id="posSuccessTitle">Payment successful</h2>
+                    <p class="pos-sub" id="okSub"></p>
+                    <ul class="pos-summary" id="okLines"></ul>
+                    <dl class="pos-totals" id="okTotals"></dl>
+                    <dl class="pos-pay" id="okPay"></dl>
+                    <div class="pos-qr">
+                        <div class="pos-qr-img" id="okQr" role="button" tabindex="0" aria-label="Enlarge QR code"
+                            title="Click to enlarge"></div>
+                        <div>
+                            <b>Scan to get your digital receipt</b>
+                            <p id="okQrHint">Ask the customer to scan this QR code with their phone camera. They can
+                                view and download the receipt there.</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn pos-main w-100" id="okDone" data-bs-dismiss="modal">New
+                        sale</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- POS: Recall Held Orders Pop Up -->
+    <div class="modal fade inv-modal pos-modal" id="posHeld" tabindex="-1" aria-labelledby="posHeldTitle"
+        aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
+            <div class="modal-content">
+                <div class="modal-body">
+                    <h2 class="inv-title mb-3" id="posHeldTitle">Held orders</h2>
+                    <ul class="pos-summary" id="posHeldList"></ul>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn inv-btn-line w-100" data-bs-dismiss="modal">Close</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- POS: Void Order Pop Up -->
+    <div class="modal fade inv-modal pos-modal" id="posVoidModal" tabindex="-1" aria-labelledby="posVoidTitle"
+        aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-body">
+                    <h2 class="inv-title" id="posVoidTitle">Void order</h2>
+                    <p class="pos-sub mb-0">Remove all items from this order? This can't be undone.</p>
+                </div>
+                <div class="modal-footer flex-nowrap">
+                    <button type="button" class="btn inv-btn-line w-50" data-bs-dismiss="modal">Cancel</button>
+                    <button type="button" class="btn emp-btn-danger w-50" id="posVoidConfirm">Void order</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Dead Stock: Clearance Price Pop Up -->
+    <div class="modal fade inv-modal" id="deadModal" tabindex="-1" aria-labelledby="deadModalTitle" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <form class="modal-content" id="deadForm" novalidate>
+                <div class="modal-body">
+                    <h2 class="inv-title" id="deadModalTitle">Clearance price</h2>
+                    <p class="dead-item" id="deadItemInfo"></p>
+
+                    <span class="field-label" id="deadQuickLabel">Quick pick</span>
+                    <div class="inv-pills mb-0" id="deadQuick" role="group" aria-labelledby="deadQuickLabel">
+                        <button type="button" id="deadSuggestBtn" data-pct="10">Suggested</button>
+                        <button type="button" data-pct="10">10% off</button>
+                        <button type="button" data-pct="20">20% off</button>
+                        <button type="button" data-pct="30">30% off</button>
+                        <button type="button" data-pct="50">50% off</button>
+                    </div>
+
+                    <label class="field-label" for="deadPct">Discount (%)</label>
+                    <input class="field-input" id="deadPct" type="number" min="0" max="90" step="1" inputmode="numeric">
+                    <p class="dead-result" id="deadResult"></p>
+                    <p class="login-msg error" id="deadMsg" aria-live="polite"></p>
+                </div>
+                <div class="modal-footer flex-nowrap">
+                    <button type="button" class="btn inv-btn-line w-25" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-bne btn-bne-orange w-75">Save clearance price</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.0.2/dist/js/bootstrap.bundle.min.js"
+        integrity="sha384-MrcW6ZMFYlzcLA8Nl+NtUVF0sA7MsXsP1UyJoMp4YLEuNSfAP+JcXn/tWtIaxVXM"
+        crossorigin="anonymous"></script>
+    <!-- QR codes (POS) -->
+    <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
+    <!-- Chart.js (dashboard sales chart) -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+
+    <!-- Our code: js/api.js talks to the PHP backend, js/app.js runs the screens -->
+    <script src="js/api.js"></script>
+    <script src="js/app.js"></script>
+</body>
+
+</html>
